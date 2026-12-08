@@ -4,26 +4,34 @@ Code for the SB200 report on whether orthogonal OLIFT recovers the running muscl
 (2018), Front. Physiol. 9:1509. Data: Zenodo 10.5281/zenodo.1254380 (13 right-leg muscles, 117 runners after
 exclusions, 2 trials x 30 gait cycles each, 200 points per cycle).
 
-## Fitting OLIFT
+## From raw EMG to the OLIFT fit
 
 | Script | Role |
 | --- | --- |
-| `code/olift.py` | The OLIFT algorithm: basis functions, deflation search, ALS refinement with orthonormal maps |
+| `code/santuz_jolt.py` | Rebuilds the envelopes from the raw EMG (a port of the paper's SYNS.R) and removes the mid-swing jolt in the gluteal channels (ME, MA) stride by stride by template subtraction |
 | `code/santuz_olift.py` | Fits OLIFT to the gait cycles and scores each component against the paper's synergies |
-| `code/santuz_precheck.py` | Loads the dataset and builds the synergy targets; imported by `santuz_olift.py` |
+| `code/olift.py` | The OLIFT algorithm: basis functions, deflation search, ALS refinement with orthonormal maps |
+| `code/santuz_precheck.py` | Loads the dataset and builds the synergy targets |
+| `code/santuz_component.py`, `code/santuz_gluteal.py` | Helpers imported by `santuz_jolt.py`: runner metadata, sub-study groups, gait-cycle timing |
 
-The report's rank-5 fit (orthonormal maps, mean stride removed, sub-study P0015-P0032 left out, periodic Fourier
-basis with M = 15):
+`--data` is the extracted Zenodo archive (`dataset.rar`). Step 1 cleans the envelopes (about 1 minute) and writes
+`results/santuz_jolt/cleaned.npz`, with a report and figures:
+
+```bash
+python code/santuz_jolt.py --data path/to/santuz2018 --out results/santuz_jolt
+```
+
+Step 2 is the report's rank-5 fit (orthonormal maps, mean stride removed, sub-study P0015-P0032 left out, periodic
+Fourier basis with M = 15):
 
 ```bash
 python code/santuz_olift.py --data path/to/santuz2018 --R 5 --versions centred --orthogonal \
     --exclude P0015 P0016 P0017 P0018 P0019 P0020 P0021 P0022 P0023 P0024 P0025 P0026 P0027 P0028 P0029 P0030 P0031 P0032 \
-    --envelopes path/to/cleaned.npz:Y_after --out results/olift_R5
+    --envelopes results/santuz_jolt/cleaned.npz:Y_after --out results/olift_R5
 ```
 
 It takes about 2 minutes and writes `centred_R5.npz` (factors U, V, C, phi), `mean.npz` (the mean stride Ybar),
-a report and a figure. `--data` is the extracted Zenodo archive. `--envelopes` is the jolt-cleaned envelopes
-made by `santuz_jolt.py` (not included here); without it the fit runs on the paper's filtered envelopes.
+a report and a figure. Without `--envelopes` the fit runs on the paper's filtered envelopes instead.
 
 ## Figure and numbers
 
