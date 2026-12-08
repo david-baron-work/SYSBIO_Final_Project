@@ -4,6 +4,9 @@ Code for the SB200 report on whether orthogonal OLIFT recovers the running muscl
 (2018), Front. Physiol. 9:1509. Data: Zenodo 10.5281/zenodo.1254380 (13 right-leg muscles, 117 runners after
 exclusions, 2 trials x 30 gait cycles each, 200 points per cycle).
 
+`olift_orthogonal/` holds the clean orthogonal OLIFT on its own, with a README explaining the model and how it is
+fitted. `code/olift.py` is the older, general version, which the scripts below use.
+
 ## From raw EMG to the OLIFT fit
 
 | Script | Role |
